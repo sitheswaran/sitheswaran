@@ -1,0 +1,46 @@
+/* GlobalDesignSystem — design tokens */
+:root {
+  /* colour */
+  --bg: #07120f;
+  --bg-2: #10251d;
+  --forest: #174735;
+  --burgundy: #721f2b;
+  --burgundy-hi: #a3394a;
+  --text: #f2f0e9;
+  --text-2: #9aaba2;
+  --border: rgba(242, 240, 233, 0.13);
+  --accent: #f2a25c;
+  --accent-dim: #c97a3c;
+  --accent-2: #e0675a;
+  --accent-rgb: 242, 162, 92;
+  --accent-2-rgb: 224, 103, 90;
+  --tint-rgb: 26, 46, 36;
+  --shade-rgb: 8, 18, 15;
+  --panel: rgba(var(--shade-rgb), 0.72);
+  --panel-solid: rgb(var(--shade-rgb));
+
+  /* type */
+  --font-display: "Manrope", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --fs-hero: clamp(3.2rem, 11vw, 11.5rem);
+  --fs-h1: clamp(2.4rem, 6vw, 5.6rem);
+  --fs-h2: clamp(2rem, 4.4vw, 4rem);
+  --fs-h3: clamp(1.25rem, 1.8vw, 1.6rem);
+  --fs-body: clamp(0.98rem, 1.05vw, 1.08rem);
+  --fs-small: 0.82rem;
+  --fs-label: 0.72rem;
+  --track-label: 0.22em;
+  --track-display: -0.035em;
+
+  /* space + shape */
+  --gutter: clamp(16px, 4vw, 56px);
+  --max: 1360px;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --nav-h: 72px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur: 0.6s;
+}
