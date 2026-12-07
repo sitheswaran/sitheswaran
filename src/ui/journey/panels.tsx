@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { about, domains, education, experience, highlights, moreProjects, profile, projects, skillGroups, SOURCE_PORTFOLIO } from "../../data/content";
 import { onHoverTool, setHoverTool } from "../../core/store";
-import { scrollToDestination, scrollToStep } from "../../journey/JourneyController";
+import { jumpToDestination, scrollToDestination, scrollToStep } from "../../journey/JourneyController";
 import ToolIcon from "../ToolIcon";
 import { SPLogo } from "../shared";
 
@@ -68,9 +68,9 @@ export function IntroPanel({ webgl }: { webgl: boolean }) {
           <span className="label">{profile.location}</span>
         </I>
       </Stagger>
-      <h1 className="display intro__name split" aria-label={profile.name}>
+      <p className="display intro__name split" aria-hidden="true">
         <span className="nowrap">{letters("SITHESWARAN", 0.35)}</span> <span className="nowrap p">{letters("P.", 0.8)}</span>
-      </h1>
+      </p>
       <Stagger delay={1.05}>
         <I variants={item} className="intro__role">
           <strong>{profile.role.toUpperCase()}</strong>
@@ -92,7 +92,7 @@ export function IntroPanel({ webgl }: { webgl: boolean }) {
           <button className="btn btn--primary" onClick={() => scrollToDestination(1)}>
             Start the journey <span className="arrow" aria-hidden="true">→</span>
           </button>
-          <button className="btn" onClick={() => scrollToDestination(3)}>
+          <button className="btn" onClick={() => jumpToDestination(3)}>
             See my work
           </button>
         </I>
@@ -296,13 +296,13 @@ export function ProjectsPanel({ step, onOpen }: { step: number; onOpen: (slug: s
         {progress}
         <I variants={item}>
           <h2 className="h2">More work</h2>
-          <p className="muted">Healthcare, transport, branding and nutrition — four more projects from the original portfolio.</p>
+          <p className="muted">Healthcare, transport, branding and nutrition — four more projects.</p>
         </I>
         <I variants={item}>
           <ul className="more-list">
             {moreProjects.map((p) => (
               <li key={p.title}>
-                <img src={p.image.replace("1024", "512")} alt="" loading="lazy" width={96} height={60} />
+                <img src={p.image.replace("1024", "512")} alt={`${p.title} — cover image`} loading="lazy" decoding="async" width={96} height={60} />
                 <div>
                   <strong>{p.title}</strong>
                   <small className="muted">{p.subtitle}</small>
@@ -310,11 +310,6 @@ export function ProjectsPanel({ step, onOpen }: { step: number; onOpen: (slug: s
               </li>
             ))}
           </ul>
-        </I>
-        <I variants={item}>
-          <a className="btn" href={SOURCE_PORTFOLIO} target="_blank" rel="noreferrer">
-            View on the original portfolio <span className="arrow">↗</span>
-          </a>
         </I>
       </Stagger>
     );
@@ -351,16 +346,19 @@ export function ProjectsPanel({ step, onOpen }: { step: number; onOpen: (slug: s
       </I>
       <I variants={item}>
         {!p.detail?.journey && (
-        <button className="proj-preview" onClick={() => onOpen(p.slug)} aria-label={`Open ${p.title} screens`}>
+        <button className="proj-preview" onClick={() => onOpen(p.slug)} aria-label={`Open the ${p.title} case study`}>
           <motion.img
             src={p.image.replace("scale-down-to=2048", "scale-down-to=1024")}
-            alt=""
+            alt={`${p.title} — ${p.subtitle}, cover screen`}
             loading="lazy"
+            decoding="async"
+            width={640}
+            height={400}
             initial={reduce ? false : { clipPath: dir >= 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", scale: 1.12 }}
             animate={{ clipPath: "inset(0 0 0 0%)", scale: 1 }}
             transition={{ duration: 1.1, ease, delay: 0.3 }}
           />
-          <span className="proj-preview__hint">View screens <span aria-hidden="true">↗</span></span>
+          <span className="proj-preview__hint">Case study <span aria-hidden="true">↗</span></span>
         </button>
         )}
         <p className="body">{p.description}</p>
@@ -376,14 +374,10 @@ export function ProjectsPanel({ step, onOpen }: { step: number; onOpen: (slug: s
             {p.detail.status} · Built with {p.detail.tools.join(", ")}
           </p>
         </I>
-      ) : (
-        <I variants={item}>
-          <p className="label tools-line">Interface preview · from the original portfolio</p>
-        </I>
-      )}
+      ) : null}
       <I variants={item} className="projects__ctas">
         <button className="btn btn--primary" data-case={p.slug} onClick={() => onOpen(p.slug)}>
-          {p.detail ? "Open case study" : "View the screens"} <span className="arrow" aria-hidden="true">→</span>
+          Open case study <span className="arrow" aria-hidden="true">→</span>
         </button>
         {external && (
           <a className="btn" href={external.href} target="_blank" rel="noreferrer">
@@ -396,21 +390,26 @@ export function ProjectsPanel({ step, onOpen }: { step: number; onOpen: (slug: s
 }
 
 // --- 04 Experience -----------------------------------------------------------
-// Steps climb the lighthouse: learning at the base, the current role at the light.
-const CLIMB = [null, experience[2], experience[1], experience[0]];
+// Steps start at the light (the current role) and descend the tower:
+// AppStars → Kiluvai Tech → Fabevy Tech → Learning.
+const TABS = [experience[0], experience[1], experience[2], null];
+const TAB_LABELS = ["AppStars", "Kiluvai Tech", "Fabevy Tech", "Learning"];
 
 export function ExperiencePanel({ step }: { step: number }) {
-  const e = CLIMB[step];
-  const marks = ["Learning", "Fabevy Tech", "Kiluvai Tech", "Appstars"];
+  const e = TABS[step];
   const timeline = (
-    <I variants={item} className="climb" aria-hidden="true">
-      {marks
-        .map((m, i) => (
-          <span key={m} className={i === step ? "is-active" : i < step ? "is-past" : ""}>
-            <i /> {m}
-          </span>
-        ))
-        .reverse()}
+    <I variants={item} className="climb" role="tablist" aria-label="Experience">
+      {TAB_LABELS.map((m, i) => (
+        <button
+          key={m}
+          role="tab"
+          aria-selected={i === step}
+          className={i === step ? "is-active" : i < step ? "is-past" : ""}
+          onClick={() => scrollToStep(4, i)}
+        >
+          <i aria-hidden="true" /> {m}
+        </button>
+      ))}
     </I>
   );
   if (!e)
@@ -462,8 +461,10 @@ export function ExperiencePanel({ step }: { step: number }) {
       </I>
       <I variants={item}>
         <ul className="points">
-          {e.points.map((pt) => (
-            <li key={pt}>{pt}</li>
+          {[...e.points, ...Array(Math.max(0, 4 - e.points.length)).fill("[Add achievement]")].map((pt, i) => (
+            <li key={pt + i} className={pt.startsWith("[") ? "is-todo" : undefined}>
+              {pt}
+            </li>
           ))}
         </ul>
       </I>
@@ -488,8 +489,7 @@ export function ContactPanel() {
   };
   const links = [
     { label: "LinkedIn", value: "Sitheswaran P.", href: profile.linkedin },
-    { label: "Behance", value: "FuelBook on Behance", href: profile.behance },
-    { label: "Portfolio", value: "sithes.framer.website", href: profile.portfolio },
+    { label: "Behance", value: "Behance profile", href: profile.behanceProfile },
     { label: "Resume", value: "Download résumé", href: profile.resume },
   ];
   return (

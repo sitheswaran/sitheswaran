@@ -4,6 +4,11 @@
 // derives its behaviour from the tables below and from `resolveJourney(u)`.
 // ---------------------------------------------------------------------------
 
+import { projects } from "../data/content";
+
+/** Project Island: one step per published project + the "More work" overview. */
+const PROJECT_STEPS = projects.length + 1;
+
 export type DestinationId = "intro" | "about" | "skills" | "projects" | "experience" | "contact";
 export type PanelSide = "left" | "right" | "center";
 
@@ -32,7 +37,7 @@ export const DESTINATIONS: Destination[] = [
   { id: "intro", label: "Home", title: "Departure", steps: 1, hold: 1, side: "left", stop: [0, 0] },
   { id: "about", label: "About", title: "About Island", steps: 2, hold: 2, side: "left", stop: [8, -85] },
   { id: "skills", label: "Skills", title: "Tool Island", steps: 4, hold: 4, side: "right", stop: [-6, -170] },
-  { id: "projects", label: "Projects", title: "Project Island", steps: 7, hold: 7, side: "left", stop: [6, -255] },
+  { id: "projects", label: "Projects", title: "Project Island", steps: PROJECT_STEPS, hold: PROJECT_STEPS, side: "left", stop: [6, -255] },
   { id: "experience", label: "Experience", title: "The Lighthouse", steps: 4, hold: 4, side: "right", stop: [-4, -340] },
   { id: "contact", label: "Contact", title: "The Horizon", steps: 1, hold: 1.4, side: "left", stop: [0, -420] },
 ];

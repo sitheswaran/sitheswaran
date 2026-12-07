@@ -1,5 +1,8 @@
 import * as THREE from "three";
 import { DESTINATIONS, type PanelSide } from "./config";
+import { projects } from "../data/content";
+
+const MID = (projects.length - 1) / 2;
 
 // ---------------------------------------------------------------------------
 // World layout of every destination and the camera shots that frame them.
@@ -40,12 +43,12 @@ export const PROJECTS = {
   yaw: Math.atan2(PROJ_NORMAL.x, PROJ_NORMAL.z),
   /** Centre of featured exhibit k: framed prints on rafts moored in a shallow arc off the shore. */
   screen(k: number) {
-    const c = k - 2.5;
+    const c = k - MID;
     return this.island.clone().add(V(-17.2 - c * c * 0.32, 3.3, 16.5 - k * 6.6));
   },
   /** Each raft turns slightly toward the middle of the arc. */
   exhibitYaw(k: number) {
-    return this.yaw - (k - 2.5) * 0.06;
+    return this.yaw - (k - MID) * 0.06;
   },
   more(k: number) {
     return this.island.clone().add(V(-4.5, 8.2, 6.5 - k * 5));
@@ -107,11 +110,11 @@ function buildShots(): Shot[][] {
   s.push([
     // the camera sweeps along the arc: each exhibit is seen from a slightly
     // different angle and height, so scrolling reads as a lateral dolly
-    ...[0, 1, 2, 3, 4, 5].map((k) => ({
+    ...projects.map((_, k) => ({
       target: PROJECTS.screen(k).add(V(0, 0.2, 0)),
       from: PROJECTS.normal
         .clone()
-        .applyAxisAngle(UP_AXIS, 0.2 - k * 0.08)
+        .applyAxisAngle(UP_AXIS, 0.2 - (k / Math.max(1, projects.length - 1)) * 0.4)
         .multiplyScalar(13.6)
         .add(V(0, k % 2 ? 0.9 : 0.35, 0)),
       frame: "right" as PanelSide,
@@ -119,9 +122,9 @@ function buildShots(): Shot[][] {
     })),
     { target: PROJECTS.moreCenter(), from: PROJECTS.normal.clone().multiplyScalar(22).add(V(0, 8.5, 3)), frame: "right", shift: 7.6 },
   ]);
-  // 4 — Lighthouse: climb the tower, one marker at a time
+  // 4 — Lighthouse: start at the light (current role) and descend, one marker at a time
   s.push(
-    LIGHTHOUSE.markers.map((h, k) => ({
+    [...LIGHTHOUSE.markers].reverse().map((h, j) => ({ h, k: LIGHTHOUSE.markers.length - 1 - j })).map(({ h, k }) => ({
       target: LIGHTHOUSE.base.clone().add(V(0, LIGHTHOUSE.rock + h, 0)),
       from: V(1, 0, 0.8).normalize().multiplyScalar(21 + k * 1.2).setY(0.4 + k * 0.6),
       frame: "left" as PanelSide,

@@ -182,12 +182,26 @@ export function scrollToU(u: number): number | undefined {
   return duration;
 }
 
+/** Jump straight to journey position `u` (no sail): used by the menu and "See my work". */
+export function jumpToU(u: number) {
+  const c = current;
+  if (!c) return;
+  const st = c.trigger;
+  gsap.killTweensOf(window);
+  window.scrollTo(0, st.start + (u / TOTAL_UNITS) * (st.end - st.start));
+  c.timeline.progress(u / TOTAL_UNITS);
+  pagingLockUntil = performance.now() + 500;
+}
+export const jumpToDestination = (i: number) => jumpToU(destinationU(i));
+
 export const scrollToDestination = (i: number) => scrollToU(destinationU(i));
 export const scrollToStep = (i: number, k: number) => scrollToU(stepU(i, k));
 
 const ID_TO_DEST: Record<string, number> = { home: 0, intro: 0, about: 1, skills: 2, projects: 3, experience: 4, contact: 5 };
 /** Navigation helper keyed by section id (keeps the old API used by the nav). */
-export function scrollToSection(id: string) {
+export function scrollToSection(id: string, opts: { instant?: boolean } = {}) {
   const i = ID_TO_DEST[id];
-  if (i !== undefined) scrollToDestination(i);
+  if (i === undefined) return;
+  if (opts.instant) jumpToDestination(i);
+  else scrollToDestination(i);
 }
