@@ -106,13 +106,35 @@ export function IntroPanel({ webgl }: { webgl: boolean }) {
 
 // --- 01 About ----------------------------------------------------------------
 export function AboutPanel({ step }: { step: number }) {
+  const reduce = useReducedMotion();
   if (step === 0)
     return (
       <Stagger className="about">
         <Tag n="01">About · Who I am</Tag>
-        <I variants={item} className="about__head">
-          <img className="about__portrait" src={profile.portrait.replace("1024", "512")} alt={`Portrait of ${profile.name}`} width={88} height={110} />
-          <h2 className="h2">{about.headline}</h2>
+        <I variants={item}>
+          <figure className="photo-box">
+            <motion.img
+              src={profile.photo}
+              alt={`Portrait of ${profile.name}`}
+              width={1254}
+              height={1254}
+              initial={reduce ? false : { scale: 1.18, clipPath: "inset(100% 0 0 0)" }}
+              animate={{ scale: 1.04, clipPath: "inset(0% 0 0 0)" }}
+              transition={{ duration: 1.4, ease, delay: 0.25 }}
+            />
+            <span className="photo-box__status">
+              <i /> {profile.status}
+            </span>
+            <figcaption>
+              <strong>{profile.name}</strong>
+              <span>
+                {profile.role} · {profile.location}
+              </span>
+            </figcaption>
+          </figure>
+        </I>
+        <I variants={item}>
+          <h2 className="h2 about__headline">{about.headline}</h2>
         </I>
         <I variants={item}>
           <p className="lead">{about.intro}</p>
@@ -315,7 +337,11 @@ export function ProjectsPanel({ step, onOpen }: { step: number; onOpen: (slug: s
       {dots}
       {progress}
       <I variants={item}>
-        <p className="label label--accent">{p.category}</p>
+        <ul className="proj-tags" aria-label="Project type">
+          {p.category.split(" · ").map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ul>
         <h2 className="h2 projects__title" aria-label={p.title}>
           <span aria-hidden="true">
             <MaskWords text={p.title} dir={dir} />
@@ -324,12 +350,24 @@ export function ProjectsPanel({ step, onOpen }: { step: number; onOpen: (slug: s
         <p className="projects__sub">{p.subtitle}</p>
       </I>
       <I variants={item}>
+        {!p.detail?.journey && (
+        <button className="proj-preview" onClick={() => onOpen(p.slug)} aria-label={`Open ${p.title} screens`}>
+          <motion.img
+            src={p.image.replace("scale-down-to=2048", "scale-down-to=1024")}
+            alt=""
+            loading="lazy"
+            initial={reduce ? false : { clipPath: dir >= 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", scale: 1.12 }}
+            animate={{ clipPath: "inset(0 0 0 0%)", scale: 1 }}
+            transition={{ duration: 1.1, ease, delay: 0.3 }}
+          />
+          <span className="proj-preview__hint">View screens <span aria-hidden="true">↗</span></span>
+        </button>
+        )}
         <p className="body">{p.description}</p>
       </I>
       {p.detail?.journey ? (
         <I variants={item}>
-          <p className="label">The core journey</p>
-          <ol className="steps">
+          <ol className="steps" aria-label="The core journey">
             {p.detail.journey.map((stepName) => (
               <li key={stepName}>{stepName}</li>
             ))}

@@ -11,6 +11,7 @@ import ProjectDetail from "./ui/ProjectDetail";
 import DestinationManager from "./ui/journey/DestinationManager";
 import { JourneyProgress, ToolTooltip } from "./ui/journey/JourneyProgress";
 import { startAdaptivePalette } from "./ui/adaptivePalette";
+import { profile } from "./data/content";
 
 // 3D is code-split: the HTML interface renders immediately and the WebGL
 // world streams in progressively.
@@ -69,7 +70,7 @@ export default function JourneyExperience() {
     document.fonts?.ready.then(() => bump(0.4));
     const img = new Image();
     img.onload = img.onerror = () => bump(0.6);
-    img.src = "https://framerusercontent.com/images/h9AwXgAE77dZZslJhnLrpKO4ubc.png?scale-down-to=512";
+    img.src = profile.photo;
     const t = setTimeout(() => setReady(true), webgl ? 6000 : 900);
     if (!webgl) bump(1);
     return () => clearTimeout(t);

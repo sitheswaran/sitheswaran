@@ -70,11 +70,13 @@ export function createJourneyController({ track, reducedMotion }: { track: HTMLE
   apply(0);
 
   const trigger = timeline.scrollTrigger!;
+  const stopPaging = installPaging();
   current = {
     timeline,
     trigger,
     reducedMotion,
     destroy() {
+      stopPaging();
       timeline.scrollTrigger?.kill();
       timeline.kill();
       if (current === this) current = null;
@@ -83,8 +85,84 @@ export function createJourneyController({ track, reducedMotion }: { track: HTMLE
   return current;
 }
 
-/** Sail to journey position `u` by scrolling the page: the boat travels there. */
-export function scrollToU(u: number) {
+// ---------------------------------------------------------------------------
+// Paged navigation: one wheel gesture (or one key press) = one step.
+// A gesture is a burst of wheel events; after a move we stay locked until the
+// sail finishes AND the wheel has been quiet for a moment, so trackpad
+// inertia never skips a section.
+// ---------------------------------------------------------------------------
+const STEP_POINTS = snapPoints().map((p) => p * TOTAL_UNITS);
+let pagingLockUntil = 0;
+let lastWheel = 0;
+let wheelAcc = 0;
+
+function pageStep(dir: number) {
+  const u = journey.u;
+  const eps = 0.05;
+  const target = dir > 0 ? STEP_POINTS.find((p) => p > u + eps) : [...STEP_POINTS].reverse().find((p) => p < u - eps);
+  if (target === undefined) return;
+  const dur = scrollToU(target);
+  pagingLockUntil = performance.now() + (dur ?? 0.6) * 1000 + 120;
+}
+
+/** Can this element (or a parent) scroll further in the wheel direction? */
+function canScrollInside(el: Element | null, dy: number) {
+  for (let n = el; n && n !== document.body; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    if (!/(auto|scroll)/.test(cs.overflowY) || n.scrollHeight <= n.clientHeight + 1) continue;
+    if (dy > 0 && n.scrollTop + n.clientHeight < n.scrollHeight - 1) return true;
+    if (dy < 0 && n.scrollTop > 0) return true;
+  }
+  return false;
+}
+
+function installPaging() {
+  const blocked = (t: EventTarget | null) =>
+    t instanceof Element && (t.closest('[aria-modal="true"]') || document.body.style.overflow === "hidden");
+
+  const onWheel = (e: WheelEvent) => {
+    if (e.ctrlKey || blocked(e.target)) return; // pinch-zoom, case study, menu
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    if (Math.abs(dy) < Math.abs(e.deltaX)) return;
+    if (e.target instanceof Element && canScrollInside(e.target, dy)) return; // let long panels scroll
+    e.preventDefault();
+    const now = performance.now();
+    const quiet = now - lastWheel > 160;
+    lastWheel = now;
+    if (now < pagingLockUntil) {
+      pagingLockUntil = Math.max(pagingLockUntil, now + 160); // swallow inertia tail
+      return;
+    }
+    if (quiet) wheelAcc = 0;
+    wheelAcc += dy;
+    if (Math.abs(wheelAcc) < 24) return;
+    pageStep(Math.sign(wheelAcc));
+    wheelAcc = 0;
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || blocked(e.target)) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName)) && e.key === " ") return;
+    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    const next = ["ArrowDown", "PageDown", " "].includes(e.key) && !e.shiftKey;
+    const prev = ["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey);
+    if (!next && !prev) return;
+    e.preventDefault();
+    if (performance.now() < pagingLockUntil) return;
+    pageStep(next ? 1 : -1);
+  };
+
+  window.addEventListener("wheel", onWheel, { passive: false });
+  window.addEventListener("keydown", onKey);
+  return () => {
+    window.removeEventListener("wheel", onWheel);
+    window.removeEventListener("keydown", onKey);
+  };
+}
+
+/** Sail to journey position `u` by scrolling the page: the boat travels there. Returns the duration in seconds. */
+export function scrollToU(u: number): number | undefined {
   const c = current;
   if (!c) return;
   const st = c.trigger;
@@ -92,14 +170,16 @@ export function scrollToU(u: number) {
   const dist = Math.abs(y - window.scrollY);
   if (c.reducedMotion) {
     window.scrollTo(0, y);
-    return;
+    return 0.3;
   }
+  const duration = Math.min(3.2, Math.max(1.1, dist / (window.innerHeight * 4)));
   gsap.to(window, {
-    scrollTo: { y, autoKill: true },
-    duration: Math.min(3.6, Math.max(0.9, dist / (window.innerHeight * 4))),
+    scrollTo: { y, autoKill: false },
+    duration,
     ease: "power2.inOut",
     overwrite: true,
   });
+  return duration;
 }
 
 export const scrollToDestination = (i: number) => scrollToU(destinationU(i));

@@ -29,6 +29,8 @@ export const profile = {
   location: "Chennai",
   status: "Open to new roles",
   portrait: img("h9AwXgAE77dZZslJhnLrpKO4ubc.png"),
+  // Studio photo supplied by Sitheswaran (public/images).
+  photo: `${import.meta.env.BASE_URL}images/sitheswaran-portrait.webp`,
   email: "sitheswaransara@gmail.com",
   linkedin: "https://www.linkedin.com/in/sitheswaran-p-64b97b24a/",
   // No Behance profile URL exists on the source portfolio; this is the FuelBook gallery it links to.
