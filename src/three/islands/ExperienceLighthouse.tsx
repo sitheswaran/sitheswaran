@@ -142,9 +142,7 @@ export default function ExperienceLighthouse({ reducedMotion }: { reducedMotion:
     const here = journey.dest === DEST && journey.shown;
     const k = 1 - Math.exp(-dt * 4);
     mats.windows.forEach((m, i) => {
-      // step 0 = top window (current role), descending the tower
-      const s = mats.windows.length - 1 - journey.step;
-      const target = here ? (i === s ? 1.9 : i > s ? 0.9 : 0.25) : 0.15 + on * 0.5;
+      const target = here ? (i === journey.step ? 1.9 : i < journey.step ? 0.9 : 0.25) : 0.15 + on * 0.5;
       const lv = (levels.current[i] = THREE.MathUtils.lerp(levels.current[i], target, k));
       m.color.setRGB(LAMP_RGB[0] * lv, LAMP_RGB[1] * lv, LAMP_RGB[2] * lv);
     });

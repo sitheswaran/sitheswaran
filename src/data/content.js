@@ -17,11 +17,6 @@ const icon = (id) => `https://framerusercontent.com/images/${id}`;
 
 export const SOURCE_PORTFOLIO = "https://sithes.framer.website/";
 
-// ✏️ EDIT: your full Behance profile URL (placeholder until you replace it).
-export const BEHANCE_PROFILE_URL = "https://www.behance.net/your-profile";
-// ✏️ EDIT: canonical address of this portfolio.
-export const SITE_URL = "https://sitheswaran-portfolio.vercel.app/";
-
 export const profile = {
   name: "Sitheswaran P.",
   shortName: "Sitheswaran",
@@ -34,13 +29,10 @@ export const profile = {
   location: "Chennai",
   status: "Open to new roles",
   portrait: img("h9AwXgAE77dZZslJhnLrpKO4ubc.png"),
-  // Studio photo supplied by Sitheswaran (public/images).
-  photo: `${import.meta.env.BASE_URL}images/sitheswaran-portrait.webp`,
   email: "sitheswaransara@gmail.com",
   linkedin: "https://www.linkedin.com/in/sitheswaran-p-64b97b24a/",
   // No Behance profile URL exists on the source portfolio; this is the FuelBook gallery it links to.
   behance: "https://www.behance.net/gallery/255267517/FuelBook-Smart-Fuel-Booking-App",
-  behanceProfile: BEHANCE_PROFILE_URL,
   portfolio: SOURCE_PORTFOLIO,
   resume: "https://drive.google.com/file/d/1UgyNf_hhQSVBUlIiVTL4uwMiDlxImOfU/view?usp=sharing",
 };
@@ -163,33 +155,7 @@ export const skillGroups = [
 // Only FuelBook has a published case study on the source portfolio.
 // The other five cards on the source link to an unfinished CMS route, so their
 // descriptions are limited to what their published titles state.
-// ---------------------------------------------------------------------------
-// Case studies. Every project shares one structure (documented below).
-// Text in [square brackets] is a placeholder for you to replace — nothing in
-// those fields is invented. Set `published: false` to hide a project from the
-// carousel, the 3D gallery and the case-study pages.
-//
-// caseStudy: {
-//   overview:   { problem, role, timeline, tools: string[] }
-//   research:   string[]            — research methods / key insights
-//   notes:      string[]            — optional extra paragraphs for Research
-//   userFlow:   string[]            — ordered steps
-//   wireframes: { src, alt }[]      — empty → a placeholder box is shown
-//   screens:    { src, alt }[]      — final UI screens gallery
-//   outcome:    string              — outcome / what you learned
-// }
-// ---------------------------------------------------------------------------
-const TODO = (what) => `[Add: ${what}]`;
-const draftCase = (title, cover) => ({
-  overview: { problem: TODO("problem statement"), role: TODO("your role"), timeline: TODO("timeline"), tools: [TODO("tools used")] },
-  research: [TODO("research method or key insight"), TODO("research method or key insight")],
-  userFlow: [TODO("first step"), TODO("next step"), TODO("final step")],
-  wireframes: [],
-  screens: [{ src: cover, alt: `${title} — final UI screens` }],
-  outcome: TODO("outcome / what you learned"),
-});
-
-const allProjects = [
+export const projects = [
   {
     slug: "fuelbook",
     index: "01",
@@ -229,44 +195,11 @@ const allProjects = [
       tools: ["Figma", "Figma Make", "Claude", "ChatGPT"],
       journey: ["Find station", "Book fuel", "Pick a time slot", "Scan QR", "Fill up"],
     },
-    published: true,
-    caseStudy: {
-      overview: {
-        problem: TODO("problem statement — what made refuelling slow or frustrating"),
-        role: TODO("your role"),
-        timeline: TODO("timeline"),
-        tools: ["Figma", "Figma Make", "Claude", "ChatGPT"],
-      },
-      research: [
-        "User Problems & Pain Points",
-        "Target Users",
-        "User Needs & Goals",
-        "User Persona",
-        "Competitive Analysis",
-        "User Journey",
-        "User Flow",
-        "Feature Prioritization",
-      ],
-      notes: [
-        "AI-assisted research with Claude and ChatGPT for problem identification, user flows and UX scenarios; UI explored in Figma and Figma Make.",
-        "A dark, premium visual language with yellow accents inspired by energy and fuel stations, clean mobile interfaces, QR-based verification and time-slot booking.",
-      ],
-      userFlow: [
-        "Find Station",
-        "Select Fuel Station",
-        "Book Fuel",
-        "Choose Time Slot",
-        "Booking Confirmation",
-        "QR Code",
-        "Navigate to Station",
-        "QR Verification",
-        "Fuel Filling",
-      ],
-      wireframes: [],
-      screens: [{ src: img("AjaeCVC2TLF6ZyPsbGT3HfJeXY.png", 2048), alt: "Boost FuelBook — booking screens on a phone" }],
-      outcome: TODO("outcome / what you learned"),
-    },
     links: [
+      {
+        label: "Read the full case study",
+        href: "https://sithes.framer.website/projects/boost-fuelbook-%E2%80%93-smart-fuel-booking-app",
+      },
       {
         label: "View on Behance",
         href: "https://www.behance.net/gallery/255267517/FuelBook-Smart-Fuel-Booking-App",
@@ -281,8 +214,6 @@ const allProjects = [
     category: "Product Design · POS",
     image: img("OLXs2WhM2yzUK7lbjpTYgeXvI.png", 2048),
     description: "Smart POS & kitchen operations — product interface design.",
-    published: true,
-    caseStudy: draftCase("Wah Wah", img("OLXs2WhM2yzUK7lbjpTYgeXvI.png", 2048)),
   },
   {
     slug: "lern360",
@@ -292,8 +223,6 @@ const allProjects = [
     category: "Web3 · Learning Platform",
     image: img("UbMLSnLaRvcRpz3qLgMJik1XKc.png", 2048),
     description: "A decentralized learning platform — product interface design.",
-    published: true,
-    caseStudy: draftCase("LERN360", img("UbMLSnLaRvcRpz3qLgMJik1XKc.png", 2048)),
   },
   {
     slug: "rwa",
@@ -303,8 +232,6 @@ const allProjects = [
     category: "Web3 · Tokenization",
     image: img("7tybbtnqMkL4qI52NeHcuEtA.png", 2048),
     description: "A real-world-asset tokenization platform — product interface design.",
-    published: true,
-    caseStudy: draftCase("RWA Tokenization", img("7tybbtnqMkL4qI52NeHcuEtA.png", 2048)),
   },
   {
     slug: "pawmate",
@@ -314,8 +241,6 @@ const allProjects = [
     category: "Mobile App",
     image: img("nu9aQJJtnaWS77aMmwPmsiYBIXY.png", 2048),
     description: "A smart pet care mobile app — UI/UX design.",
-    published: true,
-    caseStudy: draftCase("PawMate", img("nu9aQJJtnaWS77aMmwPmsiYBIXY.png", 2048)),
   },
   {
     slug: "nexa",
@@ -325,15 +250,8 @@ const allProjects = [
     category: "Mobile App · Fintech",
     image: img("IvpI2Hg2y5CYZkUn0u5huw7gLr0.png", 2048),
     description: "A smart digital wallet app — UI/UX design.",
-    published: true,
-    caseStudy: draftCase("NEXA", img("IvpI2Hg2y5CYZkUn0u5huw7gLr0.png", 2048)),
   },
 ];
-
-/** Published projects only, numbered in order — every counter derives from this array. */
-export const projects = allProjects
-  .filter((p) => p.published)
-  .map((p, i) => ({ ...p, index: String(i + 1).padStart(2, "0") }));
 
 // Further work shown on the source portfolio (title and cover image only —
 // the source has no case study text for these).

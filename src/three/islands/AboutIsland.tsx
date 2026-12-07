@@ -57,9 +57,10 @@ const portraitShader = () =>
       void main(){
         vec2 uv = (vUv - 0.5) * uCover + 0.5;
         vec4 tx = texture2D(uMap, uv);
-        // studio photograph with a gentle print vignette
-        vec2 q = vUv - vec2(0.5, 0.5);
-        vec3 img = tx.rgb * (1.0 - dot(q, q) * 0.35);
+        // cut-out portrait printed on a warm studio backdrop (soft vignette)
+        vec2 q = vUv - vec2(0.5, 0.45);
+        vec3 backdrop = mix(vec3(0.78, 0.7, 0.6), vec3(0.52, 0.44, 0.38), smoothstep(0.1, 0.75, length(q)));
+        vec3 img = mix(backdrop, tx.rgb, tx.a);
         // develops from the bottom up, like a print in a tray
         float edge = uReveal * 1.25 - 0.12;
         float m = smoothstep(edge, edge - 0.14, vUv.y);
@@ -108,7 +109,7 @@ function LampPost({ position, iron, bulb }: { position: [number, number, number]
 
 export default function AboutIsland({ reducedMotion }: { reducedMotion: boolean }) {
   const near = useApproach(1, 1.3, getRoute);
-  const tex = useLazyTexture(profile.photo, near);
+  const tex = useLazyTexture(profile.portrait, near);
   const mats = useMemo(
     () => ({
       iron: metalMaterial(),

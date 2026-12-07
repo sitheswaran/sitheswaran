@@ -1,47 +1,9 @@
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { projects } from "../data/content";
+import { projects, SOURCE_PORTFOLIO } from "../data/content";
 
-// Case-study dialog. Opened via #work/<slug> so the browser back button and
-// deep links work. Every project renders the same six sections from its
-// `caseStudy` data; text in [square brackets] is a placeholder to replace.
-
-const isTodo = (t) => typeof t === "string" && t.trim().startsWith("[");
-
-/** Text that shows a "to fill in" style while it is still a placeholder. */
-function Txt({ children, as: As = "p", className = "" }) {
-  return <As className={`${className} ${isTodo(children) ? "is-todo" : ""}`.trim()}>{children}</As>;
-}
-
-function Section({ n, title, children }) {
-  return (
-    <section className="cs__section" aria-labelledby={`cs-${n}`}>
-      <p className="cs__n label label--accent" aria-hidden="true">
-        {String(n).padStart(2, "0")}
-      </p>
-      <div>
-        <h3 id={`cs-${n}`} className="cs__h">
-          {title}
-        </h3>
-        {children}
-      </div>
-    </section>
-  );
-}
-
-function Gallery({ images, empty }) {
-  if (!images?.length) return <p className="cs__empty is-todo">{empty}</p>;
-  return (
-    <ul className={`cs__gallery ${images.length === 1 ? "cs__gallery--one" : ""}`}>
-      {images.map((im) => (
-        <li key={im.src}>
-          <img src={im.src} alt={im.alt} loading="lazy" decoding="async" width={1600} height={1000} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
+// Project detail experience. Opened via #work/<slug> so the browser back
+// button and deep links work.
 export default function ProjectDetail({ slug, onClose, onNavigate }) {
   const reduce = useReducedMotion();
   const idx = projects.findIndex((p) => p.slug === slug);
@@ -81,7 +43,6 @@ export default function ProjectDetail({ slug, onClose, onNavigate }) {
   }, [slug]);
 
   if (!p) return null;
-  const cs = p.caseStudy;
   const next = projects[(idx + 1) % projects.length];
   const prev = projects[(idx - 1 + projects.length) % projects.length];
 
@@ -107,7 +68,7 @@ export default function ProjectDetail({ slug, onClose, onNavigate }) {
           </button>
         </div>
 
-        <motion.article
+        <motion.div
           key={p.slug}
           initial={reduce ? false : { opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -117,7 +78,9 @@ export default function ProjectDetail({ slug, onClose, onNavigate }) {
           <h2 id="detail-title" className="display">
             {p.title}
           </h2>
-          <p className="cs__subtitle muted">{p.subtitle}</p>
+          <p className="muted" style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 600, margin: 0 }}>
+            {p.subtitle}
+          </p>
 
           <motion.div
             className="detail__hero"
@@ -125,106 +88,86 @@ export default function ProjectDetail({ slug, onClose, onNavigate }) {
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             transition={{ duration: 1.1, ease: [0.65, 0, 0.35, 1], delay: 0.15 }}
           >
-            <img src={p.image} alt={`${p.title} — ${p.subtitle}, cover screen`} width={1600} height={1000} decoding="async" />
+            <img src={p.image} alt={`${p.title} — project screenshot`} />
           </motion.div>
 
-          <p className="cs__lead">{p.description}</p>
+          <p style={{ fontSize: "1.15rem", maxWidth: "62ch" }}>{p.description}</p>
 
-          {cs && (
-            <div className="cs">
-              <Section n={1} title="Overview">
-                <dl className="cs__facts">
-                  <div className="cs__fact cs__fact--wide">
-                    <dt>Problem</dt>
-                    <Txt as="dd">{cs.overview.problem}</Txt>
-                  </div>
-                  <div className="cs__fact">
-                    <dt>My role</dt>
-                    <Txt as="dd">{cs.overview.role}</Txt>
-                  </div>
-                  <div className="cs__fact">
-                    <dt>Timeline</dt>
-                    <Txt as="dd">{cs.overview.timeline}</Txt>
-                  </div>
-                  <div className="cs__fact">
-                    <dt>Tools</dt>
-                    <dd>
-                      <ul className="chips">
-                        {cs.overview.tools.map((t) => (
-                          <li key={t} className={isTodo(t) ? "is-todo" : ""}>
-                            {t}
-                          </li>
-                        ))}
-                      </ul>
-                    </dd>
-                  </div>
-                  {p.detail?.status && (
-                    <div className="cs__fact">
-                      <dt>Status</dt>
-                      <dd>{p.detail.status}</dd>
-                    </div>
-                  )}
-                </dl>
-              </Section>
-
-              <Section n={2} title="Research & insights">
-                <ul className="cs__list">
-                  {cs.research.map((r, i) => (
-                    <Txt as="li" key={r + i}>
-                      {r}
-                    </Txt>
-                  ))}
-                </ul>
-                {cs.notes?.map((n) => (
-                  <p key={n} className="muted">
-                    {n}
-                  </p>
-                ))}
-              </Section>
-
-              <Section n={3} title="User flow">
+          {p.detail ? (
+            <>
+              <p className="label" style={{ margin: "24px 0 32px" }}>
+                Status · <span style={{ color: "var(--text)" }}>{p.detail.status}</span>
+              </p>
+              <div style={{ marginBottom: 32 }}>
+                <h3>User journey</h3>
                 <ol className="flow">
-                  {cs.userFlow.map((f, i) => (
-                    <Txt as="li" key={f + i}>
-                      {f}
-                    </Txt>
+                  {p.detail.flow.map((f) => (
+                    <li key={f}>{f}</li>
                   ))}
                 </ol>
-              </Section>
-
-              <Section n={4} title="Wireframes">
-                <Gallery images={cs.wireframes} empty="[Add: wireframe images — add { src, alt } items to caseStudy.wireframes]" />
-              </Section>
-
-              <Section n={5} title="Final UI screens">
-                <Gallery images={cs.screens} empty="[Add: final UI screens]" />
-              </Section>
-
-              <Section n={6} title="Outcome / what I learned">
-                <Txt>{cs.outcome}</Txt>
-              </Section>
-            </div>
+              </div>
+              <div className="detail__cols">
+                <div>
+                  <h3>UX research areas</h3>
+                  <ul className="muted" style={{ paddingLeft: 18, margin: 0 }}>
+                    {p.detail.research.map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3>Process</h3>
+                  <p className="muted" style={{ marginTop: 0 }}>
+                    {p.detail.process}
+                  </p>
+                  <h3>Design direction</h3>
+                  <p className="muted" style={{ marginTop: 0 }}>
+                    {p.detail.direction}
+                  </p>
+                  <div className="chips">
+                    {p.detail.tools.map((t) => (
+                      <span className="chip" key={t}>
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <p className="notice" style={{ marginTop: 24 }}>
+              The full case study for this project hasn't been published yet. The screenshot and title above are from the current
+              portfolio.
+            </p>
           )}
 
-          {p.links?.length > 0 && (
-            <div className="cs__links">
-              {p.links.map((l) => (
-                <a key={l.href} className="btn btn--primary" href={l.href} target="_blank" rel="noopener noreferrer">
-                  {l.label} <span className="arrow" aria-hidden="true">↗</span>
-                </a>
-              ))}
-            </div>
-          )}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 36 }}>
+            {(p.links ?? [{ label: "View on current portfolio", href: `${SOURCE_PORTFOLIO}projects` }]).map((l) => (
+              <a key={l.href} className="btn btn--primary" href={l.href} target="_blank" rel="noopener noreferrer">
+                {l.label} <span className="arrow" aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
 
-          <nav className="cs__pager" aria-label="Other case studies">
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: 12,
+              marginTop: 64,
+              paddingTop: 24,
+              borderTop: "1px solid var(--border)",
+              flexWrap: "wrap",
+            }}
+          >
             <button className="btn" onClick={() => onNavigate(prev.slug)}>
               ← {prev.title}
             </button>
             <button className="btn" onClick={() => onNavigate(next.slug)}>
               {next.title} →
             </button>
-          </nav>
-        </motion.article>
+          </div>
+        </motion.div>
       </div>
     </motion.div>
   );

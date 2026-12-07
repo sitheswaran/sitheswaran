@@ -25,7 +25,7 @@ export default function ToolIcon({ tool }) {
       <img
         src={tool.icon}
         className={tool.mono ? "is-mono" : tool.appIcon ? "is-app" : undefined}
-        alt={`${tool.name} logo`}
+        alt=""
         loading="lazy"
         width="24"
         height="24"

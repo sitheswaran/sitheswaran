@@ -3,7 +3,6 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-m
 import { scenes, profile } from "../data/content";
 import { getActiveScene, onSceneChange } from "../core/store";
 import { scrollToSection } from "../journey/JourneyController";
-import { getViewMode, setMotionOff, setQuickView, useViewMode } from "../core/viewMode";
 import { SPLogo } from "./shared";
 
 export function useActiveScene() {
@@ -12,22 +11,10 @@ export function useActiveScene() {
   return i;
 }
 
-/** Go to a section: in the overview page scroll to it, in the journey jump or sail. */
-function goTo(id, { instant = false } = {}) {
-  if (getViewMode() === "overview") {
-    const el = document.getElementById(`ov-${id}`);
-    el?.scrollIntoView({ behavior: instant ? "auto" : "smooth", block: "start" });
-    return;
-  }
-  scrollToSection(id, { instant });
-}
-
 export function MainNavigation() {
   const active = useActiveScene();
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
-  const { mode, motionOff, quickView } = useViewMode();
-  const overview = mode === "overview";
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && setOpen(false);
@@ -38,17 +25,17 @@ export function MainNavigation() {
     document.body.style.overflow = open ? "hidden" : "";
   }, [open]);
 
-  const go = (e, id, instant = false) => {
+  const go = (e, id) => {
     e.preventDefault();
     setOpen(false);
     // wait one frame so body overflow is restored before scrolling
-    requestAnimationFrame(() => goTo(id, { instant }));
+    requestAnimationFrame(() => scrollToSection(id));
   };
 
   return (
     <>
       <header className="nav">
-        <a className="nav__logo" href="#home" onClick={(e) => go(e, "home", true)} aria-label={`${profile.name} — back to start`}>
+        <a className="nav__logo" href="#home" onClick={(e) => go(e, "home")} aria-label={`${profile.name} — back to start`}>
           <SPLogo title="" aria-hidden="true" />
           <span>SITHESWARAN</span>
         </a>
@@ -57,8 +44,8 @@ export function MainNavigation() {
             <ul className="nav__links">
               {scenes.map((s, i) => (
                 <li key={s.id}>
-                  <a href={`#${s.id}`} aria-current={!overview && i === active} onClick={(e) => go(e, s.id)}>
-                    {!overview && i === active && (
+                  <a href={`#${s.id}`} aria-current={i === active} onClick={(e) => go(e, s.id)}>
+                    {i === active && (
                       <motion.span
                         layoutId="nav-pill"
                         className="nav__pill"
@@ -73,17 +60,9 @@ export function MainNavigation() {
           </LayoutGroup>
         </nav>
         <div className="nav__right">
-          {!motionOff && (
-            <button className="nav__quick" onClick={() => setQuickView(!quickView)} aria-pressed={quickView}>
-              {quickView ? "3D journey" : "Quick view"}
-            </button>
-          )}
-          <a className="nav__resume" href={profile.resume} target="_blank" rel="noreferrer">
-            Résumé
-          </a>
-          <a className="status status--link" href={`mailto:${profile.email}`} aria-label={`Available for new roles — email ${profile.email}`}>
+          <span className="status">
             <i aria-hidden="true" /> Available
-          </a>
+          </span>
           <button
             className="menu-btn"
             aria-expanded={open}
@@ -102,7 +81,7 @@ export function MainNavigation() {
           <motion.nav
             id="mobile-menu"
             className="mobile-menu"
-            aria-label="Menu"
+            aria-label="Mobile"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -116,41 +95,13 @@ export function MainNavigation() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.05 + i * 0.05, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  {/* menu items jump straight to their section */}
-                  <a href={`#${s.id}`} onClick={(e) => go(e, s.id, true)} aria-current={!overview && i === active}>
+                  <a href={`#${s.id}`} onClick={(e) => go(e, s.id)} aria-current={i === active}>
                     <small>0{i + 1}</small> {s.label}
                   </a>
                 </motion.li>
               ))}
             </ol>
-            <div className="menu-extras">
-              <a className="btn" href={profile.resume} target="_blank" rel="noreferrer">
-                Résumé <span className="arrow" aria-hidden="true">↗</span>
-              </a>
-              {!motionOff && (
-                <button
-                  className="btn"
-                  onClick={() => {
-                    setOpen(false);
-                    setQuickView(!quickView);
-                  }}
-                >
-                  {quickView ? "Back to the 3D journey" : "Quick view · skip the journey"}
-                </button>
-              )}
-              <button
-                className="btn motion-toggle"
-                role="switch"
-                aria-checked={!motionOff}
-                onClick={() => {
-                  setOpen(false);
-                  setMotionOff(!motionOff);
-                }}
-              >
-                Motion: <b>{motionOff ? "off (2D mode)" : "on"}</b>
-              </button>
-            </div>
-            <p className="label menu-email" style={{ marginTop: 28 }}>
+            <p className="label" style={{ marginTop: 32 }}>
               <a href={`mailto:${profile.email}`}>{profile.email}</a>
             </p>
           </motion.nav>

@@ -11,9 +11,6 @@ import ProjectDetail from "./ui/ProjectDetail";
 import DestinationManager from "./ui/journey/DestinationManager";
 import { JourneyProgress, ToolTooltip } from "./ui/journey/JourneyProgress";
 import { startAdaptivePalette } from "./ui/adaptivePalette";
-import { profile } from "./data/content";
-import Overview from "./ui/Overview";
-import { useViewMode } from "./core/viewMode";
 
 // 3D is code-split: the HTML interface renders immediately and the WebGL
 // world streams in progressively.
@@ -61,15 +58,6 @@ export default function JourneyExperience() {
   const [ready, setReady] = useState(false);
   const [project, setProject] = useState<string | null>(readHash);
   const track = useRef<HTMLDivElement>(null);
-  const { mode } = useViewMode();
-  const journeyMode = mode === "journey";
-  const show3D = webgl && journeyMode;
-
-  // overview (quick view / 2D mode) is a normal scrolling page
-  useEffect(() => {
-    document.body.classList.toggle("is-overview", !journeyMode);
-    window.scrollTo(0, 0);
-  }, [journeyMode]);
 
   // loader stages: fonts → portrait → 3D first frame (with a hard timeout)
   useEffect(() => {
@@ -81,11 +69,11 @@ export default function JourneyExperience() {
     document.fonts?.ready.then(() => bump(0.4));
     const img = new Image();
     img.onload = img.onerror = () => bump(0.6);
-    img.src = profile.photo;
-    const t = setTimeout(() => setReady(true), show3D ? 6000 : 900);
-    if (!show3D) bump(1);
+    img.src = "https://framerusercontent.com/images/h9AwXgAE77dZZslJhnLrpKO4ubc.png?scale-down-to=512";
+    const t = setTimeout(() => setReady(true), webgl ? 6000 : 900);
+    if (!webgl) bump(1);
     return () => clearTimeout(t);
-  }, [show3D]);
+  }, [webgl]);
 
   const onGLReady = useCallback(() => {
     setProgress(1);
@@ -94,7 +82,7 @@ export default function JourneyExperience() {
 
   // the master journey timeline + pointer input
   useEffect(() => {
-    if (!journeyMode || !track.current) return;
+    if (!track.current) return;
     window.scrollTo(0, 0);
     const ctl = createJourneyController({ track: track.current, reducedMotion });
     const detach = attachPointer();
@@ -104,7 +92,7 @@ export default function JourneyExperience() {
       detach();
       stopPalette();
     };
-  }, [reducedMotion, journeyMode]);
+  }, [reducedMotion]);
 
   // tier changes on resize — rebuild quality only when crossing breakpoints
   useEffect(() => {
@@ -141,7 +129,7 @@ export default function JourneyExperience() {
         Skip to content
       </a>
 
-      {!journeyMode ? null : webgl ? (
+      {webgl ? (
         <GLBoundary onFail={() => setWebgl(false)}>
           <Suspense fallback={<FallbackSky />}>
             <JourneyCanvas tier={tier} narrow={narrow} reducedMotion={reducedMotion} onReady={onGLReady} />
@@ -150,23 +138,19 @@ export default function JourneyExperience() {
       ) : (
         <FallbackSky />
       )}
-      {journeyMode && <div className="scrim" aria-hidden="true" />}
+      <div className="scrim" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
 
       <MainNavigation />
 
-      <main id="main" className={journeyMode ? "journey" : "overview-main"}>
-        {journeyMode && <DestinationManager onOpenProject={openProject} webgl={webgl} />}
-        <Overview visible={!journeyMode} />
+      <main id="main" className="journey">
+        <DestinationManager onOpenProject={openProject} webgl={webgl} />
       </main>
-      {journeyMode && (
-        <>
-          {/* The scroll track: an empty, tall element whose scroll distance drives the voyage. */}
-          <div ref={track} className="journey-track" style={{ height: `calc(${TOTAL_UNITS} * var(--unit) + 100vh)` }} aria-hidden="true" />
-          <JourneyProgress />
-          <ToolTooltip />
-        </>
-      )}
+      {/* The scroll track: an empty, tall element whose scroll distance drives the voyage. */}
+      <div ref={track} className="journey-track" style={{ height: `calc(${TOTAL_UNITS} * var(--unit) + 100vh)` }} aria-hidden="true" />
+
+      <JourneyProgress />
+      <ToolTooltip />
       <Cursor />
 
       <AnimatePresence>
